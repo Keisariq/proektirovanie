@@ -112,14 +112,14 @@ flowchart LR
         UC16[UC-16 FR-16 Выгрузить отчёт о расходах]
     end
 
-    Student -- UC01
-    UC01 .-> UC02
-    UC01 .-> UC03
-    UC04 .-> UC01
+    Student --> UC01
+    UC01 -. include .-> UC02
+    UC01 -. include .-> UC03
+    UC04 -. extend .-> UC01
     Grader --> UC05
     Grader --> UC06
-    UC06 .-> UC14
-    UC06 .-> UC08
+    UC06 -. include .-> UC14
+    UC06 -. include .-> UC08
     Admin --> UC09
     Admin --> UC12
     Admin --> UC13
