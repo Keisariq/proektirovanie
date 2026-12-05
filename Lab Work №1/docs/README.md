@@ -112,24 +112,24 @@ flowchart LR
         UC16[UC-16 FR-16 Выгрузить отчёт о расходах]
     end
 
-    Student --> UC01
+    Student --- UC01
     UC01 -. include .-> UC02
     UC01 -. include .-> UC03
     UC04 -. extend .-> UC01
-    Grader --> UC05
-    Grader --> UC06
+    Grader --- UC05
+    Grader --- UC06
     UC06 -. include .-> UC14
     UC06 -. include .-> UC08
-    Admin --> UC09
-    Admin --> UC12
-    Admin --> UC13
-    Admin --> UC16
-    Teacher --> UC09
-    Parent --> UC10
-    Coord --> UC11
-    Auth --> UC15
-    Auth --> UC14
-    Budget --> UC16
+    Admin --- UC09
+    Admin --- UC12
+    Admin --- UC13
+    Admin --- UC16
+    Teacher --- UC09
+    Parent --- UC10
+    Coord --- UC11
+    Auth --- UC15
+    Auth --- UC14
+    Budget --- UC16
 ```
 
 ### Описание ключевого сценария
