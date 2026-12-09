@@ -40,9 +40,9 @@
 
 ### Диаграмма
 
-![System Context](./docs/01-context.png)
+![System Context](./01-context.png)
 
-Исходник: [`docs/01-context.puml`](./docs/01-context.puml)
+Исходник: [`01-context.puml`](./01-context.puml)
 
 ### Описание элементов
 
@@ -73,9 +73,9 @@
 
 ### Диаграмма
 
-![Containers](./docs/02-containers.png)
+![Containers](./02-containers.png)
 
-Исходник: [`docs/02-containers.puml`](./docs/02-containers.puml)
+Исходник: [`02-containers.puml`](./02-containers.puml)
 
 ### Описание контейнеров
 
@@ -104,9 +104,9 @@
 
 ### Диаграмма
 
-![Components Test Delivery Service](./docs/03-components-test-delivery.png)
+![Components Test Delivery Service](./03-components-test-delivery.png)
 
-Исходник: [`docs/03-components-test-delivery.puml`](./docs/03-components-test-delivery.puml)
+Исходник: [`03-components-test-delivery.puml`](./03-components-test-delivery.puml)
 
 ### Описание компонентов
 
@@ -131,9 +131,9 @@
 
 ### Диаграмма
 
-![Components Scoring Worker](./docs/04-components-scoring-worker.png)
+![Components Scoring Worker](./04-components-scoring-worker.png)
 
-Исходник: [`docs/04-components-scoring-worker.puml`](./docs/04-components-scoring-worker.puml)
+Исходник: [`04-components-scoring-worker.puml`](./04-components-scoring-worker.puml)
 
 ### Описание компонентов
 
