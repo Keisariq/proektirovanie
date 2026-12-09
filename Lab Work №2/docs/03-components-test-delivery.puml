@@ -1,0 +1,39 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title C4-L3. Компоненты: Test Delivery Service
+
+Container_Ext(gw, "API Gateway", "NGINX 1.27", "Маршрутизация запросов")
+ContainerDb(redis, "Кэш черновиков", "Redis 7", "Черновики ответов")
+ContainerDb(db, "Основная БД", "PostgreSQL 16", "Тесты, устройства, ответы")
+ContainerQueue(mq, "Брокер сообщений", "RabbitMQ 3.13", "Очередь событий")
+Container_Boundary(b, "Test Delivery Service") {
+  Component(c1, "TestSessionController", "REST Controller, Spring MVC", "FR-01, FR-03: старт сессии, автосохранение, отправка")
+  Component(c2, "CenterDeviceValidator", "Domain Service, Java", "FR-02: допуск только устройств центров")
+  Component(c3, "TestSessionService", "Application Service, Spring", "FR-01, FR-03: сценарии сессии и автосохранения")
+  Component(c4, "SubmissionService", "Application Service, Spring", "FR-01: завершение теста и приём ответов")
+  Component(c5, "TestSession", "Domain Model, Java", "FR-01, FR-03: состояние сессии, таймер")
+  Component(c6, "TestDefinitionRepository", "Repository, Spring Data JPA", "FR-01: вопросы теста")
+  Component(c7, "RegisteredDeviceRepository", "Repository, Spring Data JPA", "FR-02: реестр устройств")
+  Component(c8, "AnswerDraftRepository", "Repository, Spring Data Redis", "FR-03: черновики ответов")
+  Component(c9, "SubmissionRepository", "Repository, Spring Data JPA", "FR-01: итоговые ответы")
+  Component(c10, "SubmissionEventPublisher", "Events, Spring AMQP", "FR-01, FR-04: публикует TestSubmitted")
+}
+
+Rel(gw, c1, "Запросы API", "HTTP/REST, JSON")
+Rel(c1, c2, "Проверяет устройство", "in-process")
+Rel(c1, c3, "Старт, автосохранение", "in-process")
+Rel(c1, c4, "Отправка теста", "in-process")
+Rel(c3, c5, "Меняет состояние", "in-process")
+Rel(c3, c6, "Загружает тест", "in-process")
+Rel(c3, c8, "Сохраняет черновик", "in-process")
+Rel(c4, c5, "Закрывает сессию", "in-process")
+Rel(c4, c9, "Сохраняет ответы", "in-process")
+Rel(c4, c10, "Публикует событие", "in-process")
+Rel(c2, c7, "Читает реестр", "in-process")
+Rel(c6, db, "Читает вопросы", "JDBC/SQL")
+Rel(c7, db, "Читает устройства", "JDBC/SQL")
+Rel(c9, db, "Пишет ответы", "JDBC/SQL")
+Rel(c8, redis, "Читает и пишет черновики", "RESP")
+Rel(c10, mq, "Публикует TestSubmitted", "AMQP")
+@enduml

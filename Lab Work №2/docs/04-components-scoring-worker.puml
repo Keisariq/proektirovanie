@@ -1,0 +1,38 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title C4-L3. Компоненты: Scoring Worker (event-driven)
+
+ContainerQueue(mq, "Брокер сообщений", "RabbitMQ 3.13", "TestSubmitted, ManualScoreEntered, ResultFinalized, DLQ")
+ContainerDb(db, "Основная БД", "PostgreSQL 16", "Ключи ответов, назначения, результаты")
+Container_Boundary(b, "Scoring Worker") {
+  Component(w1, "TestSubmittedConsumer", "Event Consumer, Spring AMQP", "FR-04, FR-05: принимает TestSubmitted")
+  Component(w2, "ManualScoreEnteredConsumer", "Event Consumer, Spring AMQP", "FR-08: принимает ManualScoreEntered")
+  Component(w3, "AutoGradingService", "Domain Service, Java", "FR-04: оценка вопросов с выбором ответа")
+  Component(w4, "GraderAssignmentService", "Application Service, Spring", "FR-05: распределение работ по нагрузке оценщиков")
+  Component(w5, "ScoreAggregationService", "Domain Service, Java", "FR-08: итоговый балл после всех оценок")
+  Component(w6, "AnswerKeyRepository", "Repository, Spring Data JPA", "FR-04: ключи ответов")
+  Component(w7, "GradingAssignmentRepository", "Repository, Spring Data JPA", "FR-05: оценщики и назначения")
+  Component(w8, "ResultRepository", "Repository, Spring Data JPA", "FR-04, FR-08: баллы и результаты")
+  Component(w9, "ResultEventPublisher", "Events, Spring AMQP", "FR-08: публикует ResultFinalized")
+  Component(w10, "RetryAndDeadLetterHandler", "Error Handler, Spring Retry", "NFR-03: повторы и очередь неудачных сообщений")
+}
+
+Rel(mq, w1, "TestSubmitted", "AMQP consume")
+Rel(mq, w2, "ManualScoreEntered", "AMQP consume")
+Rel(w1, w3, "Оценить тестовую часть", "in-process")
+Rel(w1, w4, "Распределить ручные работы", "in-process")
+Rel(w2, w5, "Пересчитать итог", "in-process")
+Rel(w3, w6, "Читает ключи", "in-process")
+Rel(w3, w8, "Сохраняет автооценку", "in-process")
+Rel(w4, w7, "Выбирает оценщика, пишет назначение", "in-process")
+Rel(w5, w8, "Сохраняет итоговый балл", "in-process")
+Rel(w5, w9, "Итог готов", "in-process")
+Rel(w1, w10, "При ошибке", "in-process")
+Rel(w2, w10, "При ошибке", "in-process")
+Rel(w6, db, "Читает", "JDBC/SQL")
+Rel(w7, db, "Читает и пишет", "JDBC/SQL")
+Rel(w8, db, "Пишет", "JDBC/SQL")
+Rel(w9, mq, "Публикует ResultFinalized", "AMQP publish")
+Rel(w10, mq, "Неудачные сообщения в DLQ", "AMQP publish")
+@enduml
