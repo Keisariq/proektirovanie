@@ -1,0 +1,73 @@
+sequenceDiagram
+    autonumber
+    participant C as Тестовый клиент<br/>(SPA)
+    participant G as API Gateway<br/>(NGINX)
+    participant TC as TestSessionController
+    participant DV as CenterDeviceValidator
+    participant DR as RegisteredDeviceRepository
+    participant SS as SubmissionService
+    participant AD as AnswerDraftRepository
+    participant TD as TestDefinitionRepository
+    participant TS as TestSession
+    participant SR as SubmissionRepository
+    participant EP as SubmissionEventPublisher
+    participant PG as PostgreSQL 16
+    participant RD as Redis 7
+    participant MQ as RabbitMQ 3.13
+
+    C->>G: POST /sessions/:sessionId/submit (deviceId, answers[])
+    G->>TC: submit(request: SubmitRequest)
+    TC->>DV: ensureAllowed(deviceId: String)
+    DV->>DR: isActive(deviceId: String)
+    DR->>PG: SELECT is_active FROM registered_device WHERE id = deviceId
+    PG-->>DR: row
+    DR-->>DV: boolean
+    alt устройство не зарегистрировано в центре
+        DV-->>TC: throw SubmissionRejectedException(DEVICE_NOT_ALLOWED)
+        TC-->>G: ApiResponse(403, error)
+        G-->>C: 403 Forbidden
+    else устройство допущено
+        DV-->>TC: void
+        TC->>SS: submit(command: SubmitTestCommand)
+        SS->>AD: findSession(sessionId: String)
+        AD->>RD: GET session:sessionId
+        RD-->>AD: value
+        AD-->>SS: Optional of TestSession
+        alt сессия не найдена
+            SS-->>TC: throw SubmissionRejectedException(SESSION_NOT_FOUND)
+            TC-->>G: ApiResponse(404, error)
+            G-->>C: 404 Not Found
+        else сессия найдена
+            SS->>TD: findById(testId: String)
+            TD->>PG: SELECT test, question WHERE test_id = testId
+            PG-->>TD: rows
+            TD-->>SS: TestDefinition
+            SS->>TS: submit(answers, definition, validation, now: Instant, submissionId: String)
+            opt время истекло (now позже startedAt + timeLimit + 30 с)
+                TS->>TS: использовать только автосохранённые черновики, timedOut = true
+            end
+            alt сессия уже отправлена или ответ на неизвестный вопрос или ответ некорректен
+                TS-->>SS: throw SubmissionRejectedException(ALREADY_SUBMITTED, UNKNOWN_QUESTION или INVALID_ANSWER)
+                SS-->>TC: throw SubmissionRejectedException
+                TC-->>G: ApiResponse(409 или 422, error)
+                G-->>C: 409 Conflict или 422 Unprocessable
+            else ответы приняты
+                TS-->>SS: Submission
+                SS->>SR: save(submission: Submission)
+                SR->>PG: INSERT INTO submission, answer
+                PG-->>SR: ok
+                SR-->>SS: void
+                SS->>AD: save(session: TestSession)
+                AD->>RD: SET session:sessionId (status SUBMITTED, черновики очищены)
+                RD-->>AD: ok
+                AD-->>SS: void
+                SS->>EP: publish(event: TestSubmittedEvent)
+                EP->>MQ: basic.publish TestSubmitted
+                MQ-->>EP: ack
+                EP-->>SS: void
+                SS-->>TC: SubmissionReceipt
+                TC-->>G: ApiResponse(201, receipt)
+                G-->>C: 201 Created
+            end
+        end
+    end
