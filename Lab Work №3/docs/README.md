@@ -40,7 +40,7 @@
 
 Диаграмма из работы №2 (C4-L2). Красной рамкой выделен контейнер **Test Delivery Service**, для которого далее показан код.
 
-![Диаграмма контейнеров](./02-containers.png)
+![Диаграмма контейнеров](./02-containers-lab3.png)
 
 Исходник: [`02-containers.puml`](./02-containers.puml). Детализируется контейнер Test Delivery Service (Java 21 / Spring Boot 3 в архитектуре; в срезе реализован на чистой Java 21, см. п. 5.2).
 
@@ -50,7 +50,7 @@
 
 Диаграмма из работы №2 (C4-L3). Красной рамкой выделены компоненты, реализованные в коде. Не выделен только TestSessionService (автосохранение, FR-03): он не нужен для выбранного варианта использования.
 
-![Диаграмма компонентов](./03-components-test-delivery.png)
+![Диаграмма компонентов](./03-components-lab3.png)
 
 Исходник: [`03-components-test-delivery.puml`](./03-components-test-delivery.puml). Пути ниже даны относительно `src/main/java/ru/district/testing/delivery/`.
 
