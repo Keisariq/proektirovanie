@@ -1,0 +1,112 @@
+erDiagram
+    SCHOOL ||--o{ STUDENT : "обучает"
+    SCHOOL |o--o{ TESTING_CENTER : "размещает"
+    APP_USER |o--o{ STUDENT : "классный руководитель"
+    APP_USER ||--o{ PARENT_STUDENT : "опекун"
+    STUDENT ||--o{ PARENT_STUDENT : "опекаемый"
+    TESTING_CENTER ||--o{ REGISTERED_DEVICE : "содержит"
+    TEST ||--|{ QUESTION : "состоит из"
+    TEST ||--o{ TEST_SESSION : "проходится в"
+    STUDENT ||--o{ TEST_SESSION : "проходит"
+    REGISTERED_DEVICE ||--o{ TEST_SESSION : "используется в"
+    TEST_SESSION |o--o| SUBMISSION : "завершается"
+    SUBMISSION ||--|{ ANSWER : "содержит"
+    QUESTION ||--o{ ANSWER : "отвечают на"
+    ANSWER |o--o| GRADING_ASSIGNMENT : "проверяется"
+    APP_USER ||--o{ GRADING_ASSIGNMENT : "оценщик"
+    SUBMISSION |o--o| RESULT : "даёт"
+    APP_USER ||--o{ AUDIT_LOG : "автор изменения"
+
+    SCHOOL {
+        uuid id PK
+        varchar name "NOT NULL"
+        varchar district_code "NOT NULL"
+    }
+    APP_USER {
+        uuid id PK
+        varchar login UK "NOT NULL"
+        varchar full_name "NOT NULL"
+        varchar role "NOT NULL: GRADER, ADMIN, TEACHER, PARENT, COORDINATOR"
+        boolean is_blocked "NOT NULL"
+        varchar block_reason "NULL"
+    }
+    STUDENT {
+        uuid id PK
+        uuid school_id FK "NOT NULL"
+        uuid homeroom_teacher_id FK "NULL"
+        varchar full_name "NOT NULL"
+        smallint grade "NOT NULL: 3..11"
+    }
+    PARENT_STUDENT {
+        uuid parent_id PK, FK
+        uuid student_id PK, FK
+    }
+    TESTING_CENTER {
+        uuid id PK
+        uuid school_id FK "NULL"
+        varchar name "NOT NULL"
+    }
+    REGISTERED_DEVICE {
+        uuid id PK
+        uuid center_id FK "NOT NULL"
+        varchar inventory_number UK "NOT NULL"
+        boolean is_active "NOT NULL"
+    }
+    TEST {
+        uuid id PK
+        varchar title "NOT NULL"
+        smallint grade_from "NOT NULL"
+        smallint grade_to "NOT NULL"
+        smallint time_limit_min "NOT NULL"
+    }
+    QUESTION {
+        uuid id PK
+        uuid test_id FK "NOT NULL"
+        varchar type "NOT NULL: MULTIPLE_CHOICE, SHORT_TEXT, ESSAY"
+        text body "NOT NULL"
+        smallint position "NOT NULL"
+        smallint max_score "NOT NULL"
+    }
+    TEST_SESSION {
+        uuid id PK
+        uuid test_id FK "NOT NULL"
+        uuid student_id FK "NOT NULL"
+        uuid device_id FK "NOT NULL"
+        timestamptz started_at "NOT NULL"
+        varchar status "NOT NULL: IN_PROGRESS, SUBMITTED"
+    }
+    SUBMISSION {
+        uuid id PK
+        uuid session_id FK, UK "NOT NULL"
+        timestamptz submitted_at "NOT NULL"
+        boolean timed_out "NOT NULL"
+    }
+    ANSWER {
+        uuid id PK
+        uuid submission_id FK "NOT NULL"
+        uuid question_id FK "NOT NULL"
+        text value "NOT NULL"
+        numeric auto_score "NULL"
+    }
+    GRADING_ASSIGNMENT {
+        uuid id PK
+        uuid answer_id FK, UK "NOT NULL"
+        uuid grader_id FK "NOT NULL"
+        numeric manual_score "NULL"
+        timestamptz graded_at "NULL"
+    }
+    RESULT {
+        uuid id PK
+        uuid submission_id FK, UK "NOT NULL"
+        numeric total_score "NOT NULL"
+        timestamptz finalized_at "NOT NULL"
+    }
+    AUDIT_LOG {
+        uuid id PK
+        uuid actor_id FK "NOT NULL"
+        varchar entity "NOT NULL"
+        uuid entity_id "NOT NULL"
+        text old_value "NULL"
+        text new_value "NOT NULL"
+        timestamptz changed_at "NOT NULL"
+    }
