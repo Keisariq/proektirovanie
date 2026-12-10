@@ -1,0 +1,14 @@
+1. Успешная отправка (Q1 берётся из черновика)
+  [AMQP publish] TestSubmitted TestSubmittedEvent[submissionId=df932758, sessionId=S-1, testId=T-7A, studentId=student-1, submittedAt=2026-12-10T09:40:00Z, manualGradingRequired=true, timedOut=false]
+  -> HTTP 201 SubmissionReceipt[submissionId=df932758, submittedAt=2026-12-10T09:40:00Z, timedOut=false, answeredCount=3, totalQuestions=3]
+2. Повторная отправка той же сессии
+  -> HTTP 409 {error=ALREADY_SUBMITTED, message=Сессия S-1 уже отправлена}
+3. Устройство не из центра тестирования
+  -> HTTP 403 {error=DEVICE_NOT_ALLOWED, message=Устройство не зарегистрировано в центре тестирования}
+4. Неизвестная сессия
+  -> HTTP 404 {error=SESSION_NOT_FOUND, message=Сессия S-404 не найдена}
+5. Ответ на вопрос не из этого теста
+  -> HTTP 422 {error=UNKNOWN_QUESTION, message=Вопрос Q99 не входит в тест T-7A}
+6. Некорректный ответ (два варианта сразу)
+  -> HTTP 422 {error=INVALID_ANSWER, message=Вопрос Q1: нужен ровно один вариант A–F}
+Все тесты пройдены: 30
