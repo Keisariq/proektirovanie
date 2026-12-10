@@ -50,9 +50,9 @@
 
 Диаграмма из работы №2 (C4-L3). Красной рамкой выделены компоненты, реализованные в коде. Не выделен только TestSessionService (автосохранение, FR-03): он не нужен для выбранного варианта использования.
 
-![Диаграмма компонентов](./docs/c4/03-components-lab3.png)
+![Диаграмма компонентов](./03-components-test-delivery.png)
 
-Исходник: [`docs/c4/03-components-test-delivery.puml`](./docs/c4/03-components-test-delivery.puml). Пути ниже даны относительно `src/main/java/ru/district/testing/delivery/`.
+Исходник: [`03-components-test-delivery.puml`](./03-components-test-delivery.puml). Пути ниже даны относительно `src/main/java/ru/district/testing/delivery/`.
 
 | № | Компонент | Роль | Функциональное требование | Файл с кодом |
 |---|---|---|---|---|
