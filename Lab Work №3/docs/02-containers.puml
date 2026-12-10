@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title C4-L2. Контейнеры: система стандартизированного тестирования
+
+Person(student, "Учащийся", "Проходит тест в центре тестирования")
+Person(users, "Остальные пользователи", "Родитель, оценщик, администратор, учитель, координатор, госорганы, бюджетный орган")
+System_Boundary(b, "Система стандартизированного тестирования [System]") {
+  Container(tc, "Тестовый клиент", "SPA, React 18 + TypeScript + Vite", "Прохождение теста, буфер ответов в браузере (IndexedDB)")
+  Container(wp, "Веб-портал", "SPA, React 18 + TypeScript + Vite", "Интерфейсы оценщика, администратора, родителя, учителя, координатора, госорганов")
+  Container(gw, "API Gateway", "Gateway, NGINX 1.27", "TLS 1.3, маршрутизация, ограничение числа запросов")
+  Container(tds, "Test Delivery Service", "API, Java 21 / Spring Boot 3", "Сессии тестирования, автосохранение, приём ответов. FR-01–03")
+  Container(gs, "Grading Service", "API, Java 21 / Spring Boot 3", "Очередь работ оценщика, ввод баллов, журнал аудита. FR-06, 07, 14")
+  Container(ars, "Admin & Reporting Service", "API, Java 21 / Spring Boot 3", "Тесты, центры, учётные записи, отчёты, утверждения. FR-09–13, 15, 16")
+  Container(sw, "Scoring Worker", "Worker, Java 21 / Spring Boot 3", "Автооценка, распределение работ, итоговый балл. FR-04, 05, 08")
+  ContainerQueue(mq, "Брокер сообщений", "Message Broker, RabbitMQ 3.13", "События TestSubmitted, ManualScoreEntered, ResultFinalized")
+  ContainerDb(redis, "Кэш черновиков", "Cache, Redis 7", "Черновики ответов активных сессий")
+  ContainerDb(db, "Основная БД", "Database, PostgreSQL 16", "Тесты, ответы, оценки, результаты, журнал аудита")
+}
+
+Rel(student, tc, "Проходит тест", "HTTPS")
+Rel(users, wp, "Работает с системой", "HTTPS")
+Rel(tc, gw, "Сессия, автосохранение, отправка ответов", "HTTPS/REST, JSON")
+Rel(wp, gw, "Запросы к API", "HTTPS/REST, JSON")
+Rel(gw, tds, "Маршрут /sessions", "HTTP/REST")
+Rel(gw, gs, "Маршрут /grading", "HTTP/REST")
+Rel(gw, ars, "Маршруты /admin, /reports", "HTTP/REST")
+Rel(tds, redis, "Автосохранение черновиков", "RESP")
+Rel(tds, db, "Читает тесты, пишет ответы", "JDBC/SQL")
+Rel(tds, mq, "Публикует TestSubmitted", "AMQP")
+Rel(gs, mq, "Публикует ManualScoreEntered", "AMQP")
+Rel(mq, sw, "Доставляет события", "AMQP")
+Rel(sw, mq, "Публикует ResultFinalized", "AMQP")
+Rel(sw, db, "Автооценка, назначения, итоговые баллы", "JDBC/SQL")
+Rel(gs, db, "Баллы, журнал аудита", "JDBC/SQL")
+Rel(ars, db, "Тесты, отчёты, утверждения", "JDBC/SQL")
+@enduml
