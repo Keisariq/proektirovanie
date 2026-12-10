@@ -40,9 +40,9 @@
 
 Диаграмма из работы №2 (C4-L2). Красной рамкой выделен контейнер **Test Delivery Service**, для которого далее показан код.
 
-![Диаграмма контейнеров](./docs/c4/02-containers-lab3.png)
+![Диаграмма контейнеров](.02-containers.png)
 
-Исходник: [`docs/c4/02-containers.puml`](./docs/c4/02-containers.puml). Детализируется контейнер Test Delivery Service (Java 21 / Spring Boot 3 в архитектуре; в срезе реализован на чистой Java 21, см. п. 5.2).
+Исходник: [`02-containers.puml`](./02-containers.puml). Детализируется контейнер Test Delivery Service (Java 21 / Spring Boot 3 в архитектуре; в срезе реализован на чистой Java 21, см. п. 5.2).
 
 ---
 
